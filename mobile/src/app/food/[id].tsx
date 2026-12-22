@@ -4,11 +4,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MacroBar, MACRO_COLORS } from '../../components/Macro';
 import { PostCard } from '../../components/PostCard';
-import { Text } from '../../components/Text';
-import { Btn, Empty, IconBtn, QueryState, Section, Seg, Small, Tap, s } from '../../components/ui';
+import { Serif, Text } from '../../components/Text';
+import { RoundBtn, SectionHead } from '../../components/Page';
+import { Btn, Empty, QueryState, Seg, Small, Tap, s } from '../../components/ui';
 import { useQuery } from '../../lib/query';
 import type { Food, Post } from '../../lib/types';
-import { C, CATEGORY_EMOJI, CATEGORY_TINT, foodEmoji, R, T, shadow } from '../../theme';
+import { C, CATEGORY_TINT, foodEmoji, R, T, shadow } from '../../theme';
 
 const fmt = (n: number | null | undefined) => (n == null ? '–' : (Math.round(n * 10) / 10).toLocaleString('id-ID'));
 const GRAMS: [string, number][] = [['50 g', 50], ['100 g', 100], ['150 g', 150], ['200 g', 200]];
@@ -26,8 +27,8 @@ export default function FoodDetail() {
   if (!f) {
     return (
       <View style={[s.screen, { paddingTop: ins.top }]}>
-        <View style={s.bar}>
-          <IconBtn name="back" label="Kembali" size={20} onPress={back} />
+        <View style={[s.bar, { paddingHorizontal: 16 }]}>
+          <RoundBtn icon="back" label="Kembali" onPress={back} />
         </View>
         <QueryState loading={q.loading} error={q.error} onRetry={q.refresh} empty={<Empty emoji="🔍" title="Makanan tidak ditemukan" body="Coba cari lagi di database makanan." />} />
       </View>
@@ -52,24 +53,24 @@ export default function FoodDetail() {
         {/* Hero berwarna sesuai kategori, dengan emoji besar sebagai "foto" */}
         <View style={[st.hero, { backgroundColor: tint, paddingTop: ins.top + 8 }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <IconBtn name="back" label="Kembali" size={20} onPress={back} />
+            <RoundBtn icon="back" label="Kembali" onPress={back} />
           </View>
           <View style={st.plate}>
             <Text style={{ fontSize: 64 }}>{foodEmoji(f.name, f.category)}</Text>
           </View>
-          <Text style={{ textAlign: 'center', fontSize: 12.5, fontWeight: '700', color: C.muted }}>{f.category}</Text>
-          <Text style={{ textAlign: 'center', ...T.display, color: C.ink, marginTop: 2 }}>{f.name}</Text>
+          <Text style={{ textAlign: 'center', fontSize: 12.5, fontWeight: '700', color: C.text, opacity: 0.7 }}>{f.category}</Text>
+          <Serif accessibilityRole="header" style={{ textAlign: 'center', fontSize: 32, lineHeight: 39, fontWeight: '600', marginTop: 4 }}>{f.name}</Serif>
           {!!f.nameEn && <Text style={{ textAlign: 'center', fontSize: 13, color: C.muted, fontStyle: 'italic', marginTop: 2 }}>{f.nameEn}</Text>}
           <Text style={{ textAlign: 'center', ...T.small, color: C.muted, marginTop: 2 }}>{per100 ? `Data per 100 g · ${f.sourceLabel ?? f.source}` : `per ${f.portion}`}</Text>
         </View>
 
-        <View style={{ paddingHorizontal: 18, marginTop: -36, gap: 14 }}>
+        <View style={{ paddingHorizontal: 16, marginTop: -36, gap: 14 }}>
           <View style={st.nutri}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <View>
                 <Small>Perkiraan energi</Small>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-                  <Text style={{ fontSize: 40, lineHeight: 46, fontWeight: '800', color: C.ink, letterSpacing: -1 }}>{Math.round(f.kcal * k)}</Text>
+                  <Serif style={{ fontSize: 42, lineHeight: 48, fontWeight: '600' }}>{Math.round(f.kcal * k)}</Serif>
                   <Text style={{ fontSize: 15, fontWeight: '700', color: C.muted }}>kkal</Text>
                 </View>
               </View>
@@ -89,7 +90,7 @@ export default function FoodDetail() {
               {macros.map(([k, label, v]) => (
                 <View key={k} style={st.cell}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k === 'fiber' ? '#B98A62' : MACRO_COLORS[k] }} />
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: k === 'fiber' ? C.fiber : MACRO_COLORS[k] }} />
                     <Small>{label}</Small>
                   </View>
                   <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink, marginTop: 2 }}>
@@ -146,7 +147,7 @@ export default function FoodDetail() {
 
           <Btn title={`Tanya komunitas soal ${f.name.toLowerCase()}`} icon="msg" onPress={() => router.push({ pathname: '/compose', params: { type: 'Tanya', foodId: f.id, foodLabel: f.name } })} />
 
-          <Section title="Dibahas di komunitas" />
+          <SectionHead title="Dibahas di komunitas" style={{ marginTop: 10, marginBottom: 0 }} />
           {posts.data?.posts.length ? (
             <View style={{ gap: 14 }}>
               {posts.data.posts.map((p) => (
@@ -159,8 +160,8 @@ export default function FoodDetail() {
 
           {q.data!.similar.length > 0 && (
             <>
-              <Section title="Makanan serupa" />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6, paddingHorizontal: 18 }} style={{ marginHorizontal: -18 }}>
+              <SectionHead title="Makanan serupa" style={{ marginTop: 10, marginBottom: 0 }} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
                 {q.data!.similar.map((x) => (
                   <Tap key={x.id} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => router.push({ pathname: '/food/[id]', params: { id: x.id } })} style={st.sim}>
                     <View style={[st.simIcon, { backgroundColor: CATEGORY_TINT[x.category] ?? C.soft }]}>
@@ -183,14 +184,14 @@ export default function FoodDetail() {
 
 const st = StyleSheet.create({
   hero: { paddingHorizontal: 18, paddingBottom: 56, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
-  plate: { alignSelf: 'center', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center', marginTop: -6, marginBottom: 10, borderWidth: 4, borderColor: '#fff', ...shadow(2) },
-  nutri: { backgroundColor: '#fff', borderRadius: R.card, padding: 18, ...shadow(2) },
+  plate: { alignSelf: 'center', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center', marginTop: -6, marginBottom: 10, borderWidth: 4, borderColor: C.surface, ...shadow(2) },
+  nutri: { backgroundColor: C.surface, borderRadius: R.hero, padding: 20, ...shadow(2) },
   portion: { backgroundColor: C.soft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, marginBottom: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14, gap: 8 },
   cell: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.bg, borderRadius: 14, padding: 12 },
   tip: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.tile, backgroundColor: C.amber },
-  tipIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  tipIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
   tag: { backgroundColor: C.soft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  sim: { width: 132, padding: 12, gap: 6, borderRadius: R.tile, backgroundColor: '#fff', ...shadow(1) },
+  sim: { width: 132, padding: 12, gap: 6, borderRadius: R.tile, backgroundColor: C.surface, borderWidth: 1, borderColor: C.lineSoft },
   simIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

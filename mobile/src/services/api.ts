@@ -3,13 +3,13 @@ import { Platform } from 'react-native';
 
 /**
  * Alamat backend.
- * 1) EXPO_PUBLIC_API_URL (env saat build, misalnya di Vercel) atau extra.apiUrl di app.json
+ * 1) extra.apiUrl di app.json (isi saat backend sudah di-deploy, misalnya https://api.calmates.id)
  * 2) Kosong → otomatis: komputer yang menjalankan `npx expo start`, port 3000.
  *    - Web: http://<host halaman>:3000
  *    - HP dengan Expo Go: http://<IP laptop>:3000 (diambil dari alamat Metro)
  */
 function resolveApiUrl() {
-  const fixed = (process.env.EXPO_PUBLIC_API_URL || (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl || '').replace(/\/$/, '');
+  const fixed = ((Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl || '').replace(/\/$/, '');
   if (fixed) return fixed;
   if (Platform.OS === 'web' && typeof window !== 'undefined') return `${window.location.protocol}//${window.location.hostname}:3000`;
   const host = (Constants.expoConfig?.hostUri || '').split(':')[0];

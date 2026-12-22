@@ -8,8 +8,11 @@ import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradie
 export function FoodPhoto({ width = 300, height = 300, rounded = 0 }: { width?: number | string; height?: number | string; rounded?: number }) {
   // Butiran nasi & topping — posisi acak tapi tetap (seed) supaya gambar tidak berubah tiap render.
   const bits = useMemo(() => {
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const rng = { seed: 7 };
+    const rnd = () => {
+      rng.seed = (rng.seed * 9301 + 49297) % 233280;
+      return rng.seed / 233280;
+    };
     const inMound = (x: number, y: number) => ((x - 150) / 78) ** 2 + ((y - 152) / 66) ** 2 < 1;
     const grains: { x: number; y: number; r: number; c: string }[] = [];
     while (grains.length < 170) {

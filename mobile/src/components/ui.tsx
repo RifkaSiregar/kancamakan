@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { AView } from './AView';
-import { ReactNode, useEffect, useId, useRef } from 'react';
+import { ReactNode, useEffect, useId, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, PressableProps, StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { C, R, T, TOUCH, shadow } from '../theme';
@@ -55,10 +55,10 @@ export function Btn({
   small?: boolean;
 }) {
   const v = {
-    primary: { bg: disabled ? C.disabled : C.acc, fg: '#fff', extra: disabled ? null : shadow(2) },
-    secondary: { bg: '#fff', fg: C.acc, extra: { borderWidth: 1.5, borderColor: C.acc } },
+    primary: { bg: disabled ? C.primaryDisabled : C.primary, fg: C.onPrimary, extra: disabled ? null : shadow(2, C.primary) },
+    secondary: { bg: C.surface, fg: C.acc, extra: { borderWidth: 1.5, borderColor: C.acc } },
     ghost: { bg: C.soft, fg: C.accDark, extra: null },
-    kunyit: { bg: C.kunyit, fg: C.ink, extra: shadow(2, '#8A5A00') },
+    kunyit: { bg: C.kunyit, fg: C.ink, extra: shadow(2, C.amberInk) },
   }[variant];
   return (
     <Tap
@@ -68,6 +68,10 @@ export function Btn({
       onPress={onPress}
       style={[s.btn, small && { height: 46, borderRadius: 14 }, { backgroundColor: v.bg }, v.extra, style]}
     >
+      {variant === 'primary' && !disabled ? (
+        // Gradien vertikal + kilau tipis di atas, seperti tombol "pillow" pada referensi.
+        <Grad from={C.primaryHi} to={C.primary} angle="down" style={[StyleSheet.absoluteFill, { borderRadius: small ? 14 : R.btn, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.18)' }]} />
+      ) : null}
       {loading ? (
         <ActivityIndicator color={v.fg} />
       ) : (
@@ -83,16 +87,16 @@ export function Btn({
 export function LinkBtn({ title, onPress, muted, style }: { title: string; onPress: () => void; muted?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[{ minHeight: TOUCH, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 }, style]}>
-      <Text style={{ color: muted ? C.muted : C.acc, fontWeight: '700', fontSize: 14 }}>{title}</Text>
+      <Text style={{ color: muted ? C.muted : C.primary, fontWeight: '600', fontSize: 15 }}>{title}</Text>
     </Pressable>
   );
 }
 
 export function Chip({ label, on, onPress, style, emoji }: { label: string; on?: boolean; onPress?: () => void; style?: StyleProp<ViewStyle>; emoji?: string }) {
   return (
-    <Tap accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress} style={[s.chip, on ? { backgroundColor: C.ink, borderColor: C.ink, ...shadow(1) } : null, style]}>
+    <Tap accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress} style={[s.chip, on ? { backgroundColor: C.primary, borderColor: C.primary, ...shadow(1, C.primary) } : null, style]}>
       {emoji ? <Text style={{ fontSize: 14 }}>{emoji}</Text> : null}
-      <Text style={{ fontWeight: '700', fontSize: 13, color: on ? '#fff' : C.ink }}>{label}</Text>
+      <Text style={{ fontWeight: '700', fontSize: 13, color: on ? C.onPrimary : C.ink }}>{label}</Text>
     </Tap>
   );
 }
@@ -103,7 +107,7 @@ export function Card({ children, style, level = 1 }: { children: ReactNode; styl
 }
 
 export function Pill({ label, tone = 'g', style, emoji }: { label: string; tone?: 'g' | 'a' | 'dark' | 'light'; style?: StyleProp<ViewStyle>; emoji?: string }) {
-  const t = { g: [C.soft, C.accDark], a: [C.amber, C.amberInk], dark: [C.ink, '#fff'], light: ['rgba(255,255,255,0.18)', '#fff'] }[tone];
+  const t = { g: [C.soft, C.accDark], a: [C.amber, C.amberInk], dark: [C.ink, C.onPrimary], light: ['rgba(255,255,255,0.18)', C.onPrimary] }[tone];
   return (
     <View style={[s.pill, { backgroundColor: t[0] }, style]}>
       {emoji ? <Text style={{ fontSize: 11 }}>{emoji}</Text> : null}
@@ -113,15 +117,15 @@ export function Pill({ label, tone = 'g', style, emoji }: { label: string; tone?
 }
 
 const TONES = {
-  amber: { bg: '#FFE7B3', fg: C.amberInk },
+  amber: { bg: C.amberMid, fg: C.amberInk },
   green: { bg: C.mint, fg: C.accDark },
-  blue: { bg: '#D6E4F7', fg: '#244A7A' },
-  me: { bg: C.acc, fg: '#fff' },
+  blue: { bg: C.blueTint, fg: C.blueInk },
+  me: { bg: C.acc, fg: C.onPrimary },
 };
 export function Avatar({ ini, tone = 'green', size = 36, ring }: { ini: string; tone?: keyof typeof TONES; size?: number; ring?: boolean }) {
   const t = TONES[tone];
   return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }, ring && { borderWidth: 2.5, borderColor: '#fff', ...shadow(1) }]}>
+    <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }, ring && { borderWidth: 2.5, borderColor: C.surface, ...shadow(1) }]}>
       <Text style={{ color: t.fg, fontWeight: '800', fontSize: size * 0.36 }}>{ini}</Text>
     </View>
   );
@@ -197,14 +201,14 @@ export function Seg<T extends string | number>({ options, value, onChange, label
 /** Baris pilihan radio besar. */
 export function RadioRow({ on, onPress, title, sub, right, style, emoji }: { on: boolean; onPress?: () => void; title: string; sub?: string; right?: string; style?: StyleProp<ViewStyle>; emoji?: string }) {
   return (
-    <Tap accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={onPress} style={[s.radio, on ? { borderColor: C.acc, backgroundColor: '#F4FBF7', ...shadow(1) } : null, style]}>
+    <Tap accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={onPress} style={[s.radio, on ? { borderColor: C.acc, backgroundColor: C.primarySoft } : null, style]}>
       {emoji ? <Text style={{ fontSize: 22 }}>{emoji}</Text> : null}
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{title}</Text>
         {sub ? <Text style={{ fontSize: 12.5, color: C.muted }}>{sub}</Text> : null}
       </View>
       {right ? <Text style={{ fontSize: 13, color: C.muted }}>{right}</Text> : null}
-      <View style={[s.dot, on && { backgroundColor: C.acc, borderColor: C.acc }]}>{on && <Icon name="check" size={12} color="#fff" stroke={3.4} />}</View>
+      <View style={[s.dot, on && { backgroundColor: C.acc, borderColor: C.acc }]}>{on && <Icon name="check" size={12} color={C.onPrimary} stroke={3.4} />}</View>
     </Tap>
   );
 }
@@ -216,10 +220,10 @@ export function Benefits({ items, light }: { items: [string, string?][]; light?:
       {items.map(([b, sm]) => (
         <View key={b} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: light ? 'rgba(255,255,255,0.18)' : C.soft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={13} color={light ? '#fff' : C.acc} stroke={3.2} />
+            <Icon name="check" size={13} color={light ? C.onPrimary : C.acc} stroke={3.2} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14.5, fontWeight: '700', color: light ? '#fff' : C.ink }}>{b}</Text>
+            <Text style={{ fontSize: 14.5, fontWeight: '700', color: light ? C.onPrimary : C.ink }}>{b}</Text>
             {sm ? <Text style={{ fontSize: 12.5, color: light ? 'rgba(255,255,255,0.8)' : C.muted, lineHeight: 18 }}>{sm}</Text> : null}
           </View>
         </View>
@@ -230,7 +234,7 @@ export function Benefits({ items, light }: { items: [string, string?][]; light?:
 
 /** Blok abu-abu berdenyut sebagai pengganti konten yang sedang dimuat (terasa lebih cepat dari spinner). */
 export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
-  const a = useRef(new Animated.Value(0.5)).current;
+  const a = useState(() => new Animated.Value(0.5))[0];
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
@@ -241,7 +245,7 @@ export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
     loop.start();
     return () => loop.stop();
   }, [a]);
-  return <AView style={[{ backgroundColor: '#DCE8E1', borderRadius: 10, opacity: a }, style]} />;
+  return <AView style={[{ backgroundColor: C.skeleton, borderRadius: 10, opacity: a }, style]} />;
 }
 
 /** Kartu kerangka untuk daftar postingan. */
@@ -266,8 +270,8 @@ export function PostSkeleton() {
 export function QueryState({ loading, error, onRetry, empty, skeleton }: { loading?: boolean; error?: string; onRetry?: () => void; empty?: ReactNode; skeleton?: ReactNode }) {
   if (error)
     return (
-      <View style={[s.empty, { borderColor: '#F0C9C6' }]}>
-        <View style={[s.emptyIcon, { backgroundColor: '#FDECEC' }]}>
+      <View style={[s.empty, { borderColor: C.redLine }]}>
+        <View style={[s.emptyIcon, { backgroundColor: C.redSoft }]}>
           <Text style={{ fontSize: 28 }}>📡</Text>
         </View>
         <Text style={{ ...T.h3, color: C.ink, marginBottom: 4, textAlign: 'center' }}>Gagal memuat</Text>
@@ -302,24 +306,24 @@ export const Small = ({ children, style }: { children: ReactNode; style?: StyleP
 
 export const s = StyleSheet.create({
   btn: { height: 54, borderRadius: R.btn, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 18 },
-  btnSec: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.acc },
-  btnTxt: { fontWeight: '800', fontSize: 16 },
-  chip: { height: 40, paddingHorizontal: 14, borderRadius: R.chip, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', alignItems: 'center', flexDirection: 'row', gap: 6 },
+  btnSec: { backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.acc },
+  btnTxt: { fontWeight: '700', fontSize: 16 },
+  chip: { height: 40, paddingHorizontal: 14, borderRadius: R.chip, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, alignItems: 'center', flexDirection: 'row', gap: 6 },
   card: { backgroundColor: C.card, borderRadius: R.card },
   pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 },
-  ibtn: { width: TOUCH, height: TOUCH, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow(1) },
+  ibtn: { width: TOUCH, height: TOUCH, borderRadius: 22, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', ...shadow(1) },
   bar: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   barTitle: { ...T.h1, color: C.ink },
   empty: { marginHorizontal: 18, marginVertical: 20, padding: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dashed, borderRadius: R.card, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.6)' },
   emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  seg: { flexDirection: 'row', backgroundColor: '#E2ECE6', borderRadius: 16, padding: 4 },
+  seg: { flexDirection: 'row', backgroundColor: C.seg, borderRadius: 16, padding: 4 },
   segBtn: { flex: 1, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: '#fff' },
-  radio: { minHeight: 62, paddingHorizontal: 16, paddingVertical: 10, borderRadius: R.tile, borderWidth: 1.5, borderColor: C.line, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  segOn: { backgroundColor: C.surface },
+  radio: { minHeight: 62, paddingHorizontal: 16, paddingVertical: 10, borderRadius: R.tile, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.dashed, alignItems: 'center', justifyContent: 'center' },
   h2: { ...T.h2, color: C.ink, marginTop: 18, marginBottom: 8 },
   label: { fontSize: 13.5, fontWeight: '700', color: C.ink, marginTop: 16, marginBottom: 8 },
-  field: { borderWidth: 1.5, borderColor: C.line, borderRadius: R.input, padding: 14, fontSize: 15, color: C.ink, backgroundColor: '#fff', textAlignVertical: 'top' },
+  field: { borderWidth: 1.5, borderColor: C.line, borderRadius: R.input, padding: 14, fontSize: 15, color: C.ink, backgroundColor: C.surface, textAlignVertical: 'top' },
   screen: { flex: 1, backgroundColor: C.bg },
   pad: { paddingHorizontal: 18 },
 });

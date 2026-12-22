@@ -3,12 +3,13 @@ import { useEffect } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../components/Text';
-import { Avatar, Empty, QueryState, SubBar, Tap, s } from '../components/ui';
+import { PageTitle } from '../components/Page';
+import { Avatar, Empty, QueryState, Tap, s } from '../components/ui';
 import { invalidate, useQuery } from '../lib/query';
 import type { AppNotification } from '../lib/types';
 import { api } from '../services/api';
 import { ago } from '../store';
-import { C, R, shadow } from '../theme';
+import { C, shadow } from '../theme';
 
 const ICON: Record<string, string> = { comment: '💬', reply: '💬', like: '❤️' };
 
@@ -25,11 +26,11 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={s.screen}>
-      <SubBar title="Notifikasi" onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+      <PageTitle back title="Notifikasi" sub="Tanggapan dan suka dari komunitas" />
       <FlatList
         data={list}
         keyExtractor={(n) => String(n.id)}
-        contentContainerStyle={{ padding: 18, paddingTop: 6, gap: 10 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: 32, gap: 10 }}
         refreshing={false}
         onRefresh={q.refresh}
         renderItem={({ item: n }) => (
@@ -54,8 +55,8 @@ export default function NotificationsScreen() {
 }
 
 const st = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: R.tile, backgroundColor: '#fff', ...shadow(1) },
-  unread: { backgroundColor: '#F4FBF7', borderWidth: 1.5, borderColor: C.mint },
-  badge: { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow(1) },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.heart },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.lineSoft },
+  unread: { backgroundColor: C.primarySoft, borderWidth: 1, borderColor: C.primaryTint },
+  badge: { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', ...shadow(1) },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.primary },
 });

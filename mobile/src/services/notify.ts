@@ -34,6 +34,7 @@ export async function setDailyReminder(on: boolean, hour: number): Promise<'ok' 
   if (!on) return 'ok';
   if (!(await ensurePermission())) return 'denied';
   if (Platform.OS === 'android') {
+    // eslint-disable-next-line import/namespace -- enum diekspor lewat `export *` yang tidak terbaca plugin import
     await Notifications.setNotificationChannelAsync('pengingat', { name: 'Pengingat check-in', importance: Notifications.AndroidImportance.DEFAULT });
   }
   await Notifications.scheduleNotificationAsync({

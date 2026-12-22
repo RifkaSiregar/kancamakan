@@ -2,6 +2,7 @@ import { router, useSegments } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, useFonts } from '@expo-google-fonts/plus-jakarta-sans';
+import { Fraunces_400Regular, Fraunces_400Regular_Italic, Fraunces_600SemiBold, Fraunces_600SemiBold_Italic } from '@expo-google-fonts/fraunces';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,7 +15,7 @@ import { C } from '../theme';
 
 export default function RootLayout() {
   const storeReady = useApp((s) => s.hydrated);
-  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
+  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, Fraunces_400Regular, Fraunces_400Regular_Italic, Fraunces_600SemiBold, Fraunces_600SemiBold_Italic });
   const hydrated = storeReady && (fontsLoaded || !!fontError);
   const token = useApp((s) => s.token);
   const segments = useSegments();
@@ -53,7 +54,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       {hydrated ? (
-        <View style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? '#DCEDE3' : C.bg }}>
+        <View style={{ flex: 1, backgroundColor: Platform.OS === 'web' ? C.webFrame : C.bg }}>
           {/* Di web layar lebar, aplikasi ditampilkan selebar ponsel di tengah layar. */}
           <View style={Platform.OS === 'web' ? { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: C.bg } : { flex: 1 }}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>

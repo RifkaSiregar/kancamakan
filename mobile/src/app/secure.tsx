@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TextInput } from '../components/Text';
-import { Benefits, Btn, IconBtn, Small, s } from '../components/ui';
+import { RoundBtn } from '../components/Page';
+import { Serif, Text, TextInput } from '../components/Text';
+import { Benefits, Btn, Small, s } from '../components/ui';
 import { invalidate } from '../lib/query';
 import type { User } from '../lib/types';
 import { api } from '../services/api';
 import { toast, toastError, useApp } from '../store';
-import { C, T, shadow } from '../theme';
+import { fieldStyle } from '../components/Onboarding';
+import { C } from '../theme';
 
 /** Amankan akun tamu dengan nama pengguna + kata sandi (atau ganti kata sandi). */
 export default function Secure() {
@@ -39,15 +41,17 @@ export default function Secure() {
     }
   };
 
-  const field = [s.field, { height: 52, borderColor: 'transparent', ...shadow(1) }];
+  const field = fieldStyle;
 
   return (
     <SafeAreaView style={s.screen}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 18, paddingTop: 12 }} keyboardShouldPersistTaps="handled">
-          <IconBtn name="back" label="Kembali" onPress={back} style={{ marginBottom: 16 }} />
-          <Text style={{ fontSize: 30 }}>🔐</Text>
-          <Text style={{ ...T.h1, fontSize: 28, lineHeight: 34, color: C.ink, marginTop: 6 }}>{secured ? 'Ganti kata sandi' : 'Amankan akunmu'}</Text>
+          <RoundBtn icon="back" label="Kembali" onPress={back} style={{ marginBottom: 8 }} />
+          <View style={{ alignSelf: 'center', width: 76, height: 76, borderRadius: 24, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 34 }}>🔐</Text>
+          </View>
+          <Serif accessibilityRole="header" style={{ fontSize: 30, lineHeight: 37, fontWeight: '600', textAlign: 'center', marginTop: 14 }}>{secured ? 'Ganti kata sandi' : 'Amankan akunmu'}</Serif>
           {!secured && (
             <Benefits
               items={[

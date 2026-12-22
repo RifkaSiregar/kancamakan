@@ -31,8 +31,8 @@ export default function Demo() {
   const [paused, setPaused] = useState(false);
   const [sel, setSel] = useState(-1);
   const [port, setPort] = useState(1);
-  const fill = useRef(new Animated.Value(0)).current;
-  const scan = useRef(new Animated.Value(0)).current;
+  const fill = useState(() => new Animated.Value(0))[0];
+  const scan = useState(() => new Animated.Value(0))[0];
   const [flash, setFlash] = useState(false);
 
   // Garis pindai bergerak naik-turun saat "AI menganalisis foto".
@@ -137,7 +137,7 @@ export default function Demo() {
               <View style={[st.corner, { right: 0, bottom: 0, borderLeftWidth: 0, borderTopWidth: 0 }]} />
             </View>
             <View style={st.hint}>
-              <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Arahkan ke makananmu</Text>
+              <Text style={{ color: C.onPrimary, fontSize: 12.5, fontWeight: '700' }}>Arahkan ke makananmu</Text>
             </View>
             <View style={{ position: 'absolute', bottom: 20, left: 0, right: 0, alignItems: 'center' }}>
               <Pressable
@@ -152,10 +152,10 @@ export default function Demo() {
                 }}
                 style={st.shut}
               >
-                <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: '#fff' }} />
+                <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: C.onPrimary }} />
               </Pressable>
             </View>
-            {flash && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: 0.85 }]} />}
+            {flash && <View style={[StyleSheet.absoluteFill, { backgroundColor: C.onPrimary, opacity: 0.85 }]} />}
           </View>
         );
       case 2:
@@ -314,18 +314,18 @@ export default function Demo() {
           ))}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={paused ? 'Putar' : 'Jeda'} onPress={() => setPaused((p) => !p)} style={st.tb}>
-          <Icon name={paused ? 'play' : 'pause'} size={20} color="#fff" stroke={2} fill={paused ? '#fff' : 'none'} />
+          <Icon name={paused ? 'play' : 'pause'} size={20} color={C.onPrimary} stroke={2} fill={paused ? C.onPrimary : 'none'} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Tutup video" onPress={() => router.back()} style={st.tb}>
-          <Icon name="close" size={22} color="#fff" stroke={2} />
+          <Icon name="close" size={22} color={C.onPrimary} stroke={2} />
         </Pressable>
       </View>
       <View style={st.tv}>{body()}</View>
       <View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 14, gap: 6 }}>
-        <Text style={{ fontSize: 17, lineHeight: 21, fontWeight: '700', color: '#fff' }}>{step.t}</Text>
-        <Text style={{ fontSize: 13, lineHeight: 19, color: '#C5D4CA' }}>{step.p}</Text>
+        <Text style={{ fontSize: 17, lineHeight: 21, fontWeight: '700', color: C.onPrimary }}>{step.t}</Text>
+        <Text style={{ fontSize: 13, lineHeight: 19, color: C.onDarkMuted }}>{step.p}</Text>
         <Pressable accessibilityRole="button" onPress={() => (i < STEPS.length - 1 ? go(i + 1) : router.back())} style={st.nx}>
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>{i < STEPS.length - 1 ? 'Lewati' : 'Tutup'}</Text>
+          <Text style={{ color: C.onPrimary, fontWeight: '700', fontSize: 14 }}>{i < STEPS.length - 1 ? 'Lewati' : 'Tutup'}</Text>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -334,17 +334,17 @@ export default function Demo() {
 
 const st = StyleSheet.create({
   seg: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)', overflow: 'hidden' },
-  segFill: { height: 4, backgroundColor: '#4CC196' },
+  segFill: { height: 4, backgroundColor: C.accBright },
   tb: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   tv: { flex: 1, marginHorizontal: 10, marginTop: 2, borderRadius: 20, backgroundColor: C.bg, overflow: 'hidden', paddingHorizontal: 14, paddingTop: 18 },
   title: { fontSize: 19, fontWeight: '800', color: C.ink, marginTop: 1, marginBottom: 10 },
-  shut: { width: 70, height: 70, borderRadius: 35, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.15)' },
+  shut: { width: 70, height: 70, borderRadius: 35, borderWidth: 4, borderColor: C.onPrimary, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.15)' },
   focus: { position: 'absolute', left: '12%', right: '12%', top: '16%', bottom: '24%' },
-  corner: { position: 'absolute', width: 34, height: 34, borderWidth: 4, borderColor: '#F5B82E', borderRadius: 6 },
-  hint: { position: 'absolute', top: 14, alignSelf: 'center', backgroundColor: 'rgba(15,42,31,0.75)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14 },
-  scanBox: { width: 210, height: 210, borderRadius: 24, overflow: 'hidden', borderWidth: 3, borderColor: '#fff' },
-  scanLine: { position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: '#F5B82E', shadowColor: '#F5B82E', shadowOpacity: 0.9, shadowRadius: 8 },
-  tag: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1.5, borderColor: '#F5B82E' },
-  tagTxt: { fontSize: 11, fontWeight: '800', color: '#11261C' },
+  corner: { position: 'absolute', width: 34, height: 34, borderWidth: 4, borderColor: C.kunyit, borderRadius: 6 },
+  hint: { position: 'absolute', top: 14, alignSelf: 'center', backgroundColor: 'rgba(22,48,47,0.78)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14 },
+  scanBox: { width: 210, height: 210, borderRadius: 24, overflow: 'hidden', borderWidth: 3, borderColor: C.onPrimary },
+  scanLine: { position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: C.kunyit, shadowColor: C.kunyit, shadowOpacity: 0.9, shadowRadius: 8 },
+  tag: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1.5, borderColor: C.kunyit },
+  tagTxt: { fontSize: 11, fontWeight: '800', color: C.scanInk },
   nx: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center', marginTop: 4 },
 });

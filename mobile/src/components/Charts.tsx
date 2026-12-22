@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { AView } from './AView';
 import { Animated, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -16,7 +16,7 @@ const CIRC = 2 * Math.PI * 54; // 339.3
 export function Ring({ eaten, target, size = 128 }: { eaten: number; target: number; size?: number }) {
   const rem = target - eaten;
   const pct = Math.min(1, Math.max(0, eaten / target));
-  const a = useRef(new Animated.Value(0)).current;
+  const a = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.timing(a, { toValue: pct, duration: 900, useNativeDriver: false }).start();
   }, [pct, a]);
@@ -84,7 +84,7 @@ export function WeekBars({ values, labels, target, max }: { values: (number | nu
 }
 
 function Bar({ h, over, delay }: { h: number; over: boolean; delay: number }) {
-  const a = useRef(new Animated.Value(0)).current;
+  const a = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.timing(a, { toValue: h, duration: 800, delay, useNativeDriver: false }).start();
   }, [h, a, delay]);

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../components/Text';
@@ -6,12 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { PostCard } from '../../components/PostCard';
 import { Sheet, SheetOpt } from '../../components/Sheet';
-import { Avatar, Card, Empty, IconBtn, QueryState, Small, s } from '../../components/ui';
+import { PageTitle, RoundBtn, SectionHead, goBack } from '../../components/Page';
+import { Avatar, Card, Empty, QueryState, Small, s } from '../../components/ui';
 import { FEEDS, invalidate, useQuery } from '../../lib/query';
 import type { Comment, Post } from '../../lib/types';
 import { api } from '../../services/api';
 import { ago, toast, toastError } from '../../store';
-import { C } from '../../theme';
+import { C, shadow } from '../../theme';
 
 export default function PostDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,7 +23,7 @@ export default function PostDetail() {
   const [menu, setMenu] = useState(false);
   const [ideas, setIdeas] = useState<string[]>([]);
   const [ideaBusy, setIdeaBusy] = useState(false);
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  const back = goBack;
 
   const post = q.data?.post;
   const comments = q.data?.comments ?? [];
@@ -30,9 +31,7 @@ export default function PostDetail() {
   if (!post) {
     return (
       <SafeAreaView style={s.screen}>
-        <View style={s.bar}>
-          <IconBtn name="back" label="Kembali" size={20} onPress={back} />
-        </View>
+        <PageTitle back small="Postingan" />
         <QueryState loading={q.loading} error={q.error} onRetry={q.refresh} empty={<Empty title="Postingan tidak ditemukan" body="Mungkin sudah dihapus." />} />
       </SafeAreaView>
     );
@@ -93,16 +92,12 @@ export default function PostDetail() {
   return (
     <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={[s.bar, { justifyContent: 'space-between' }]}>
-          <IconBtn name="back" label="Kembali" size={20} onPress={back} />
-          <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Postingan</Text>
-          <IconBtn name="dots" label={post.mine ? 'Opsi postingan' : 'Laporkan atau blokir'} size={20} onPress={() => setMenu(true)} />
-        </View>
+        <PageTitle back small="Postingan" right={<RoundBtn icon="dots" label={post.mine ? 'Opsi postingan' : 'Laporkan atau blokir'} onPress={() => setMenu(true)} />} />
         <ScrollView contentContainerStyle={{ paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-          <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
             <PostCard p={post} />
           </View>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted, paddingHorizontal: 20, paddingBottom: 8 }}>{comments.length} tanggapan</Text>
+          <SectionHead title={`${comments.length} tanggapan`} style={{ marginHorizontal: 16, marginTop: 16 }} />
           {comments.length ? (
             comments.map((c) => (
               <Card key={c.id} style={st.cmt}>
@@ -136,11 +131,11 @@ export default function PostDetail() {
         )}
         <View style={st.cbox}>
           <Pressable accessibilityRole="button" accessibilityLabel="Saran tanggapan dari AI" onPress={loadIdeas} disabled={ideaBusy} style={st.spark}>
-            {ideaBusy ? <ActivityIndicator size="small" color={C.ink} /> : <Icon name="spark" size={20} color={C.ink} stroke={2.2} />}
+            {ideaBusy ? <ActivityIndicator size="small" color={C.primary} /> : <Icon name="spark" size={20} color={C.primary} stroke={2.2} />}
           </Pressable>
           <TextInput value={text} onChangeText={setText} placeholder="Tulis tanggapan" accessibilityLabel="Tulis tanggapan" maxLength={200} onSubmitEditing={send} returnKeyType="send" style={st.input} />
           <Pressable accessibilityRole="button" disabled={!text.trim() || sending} onPress={send} style={[st.send, (!text.trim() || sending) && { backgroundColor: C.disabled }]}>
-            {sending ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Kirim</Text>}
+            {sending ? <ActivityIndicator color={C.onPrimary} size="small" /> : <Text style={{ color: C.onPrimary, fontWeight: '700', fontSize: 14 }}>Kirim</Text>}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -161,11 +156,11 @@ export default function PostDetail() {
 }
 
 const st = StyleSheet.create({
-  cmt: { paddingHorizontal: 12, paddingVertical: 10, marginHorizontal: 18, marginBottom: 8 },
-  ideas: { gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line },
-  idea: { maxWidth: 250, minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: C.amber },
-  spark: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.kunyit, alignItems: 'center', justifyContent: 'center' },
-  cbox: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, paddingHorizontal: 14, fontSize: 14, color: C.ink },
-  send: { height: 44, minWidth: 70, alignItems: 'center', paddingHorizontal: 18, borderRadius: 22, backgroundColor: C.acc, justifyContent: 'center' },
+  cmt: { paddingHorizontal: 14, paddingVertical: 12, marginHorizontal: 16, marginBottom: 8, borderRadius: 20 },
+  ideas: { gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line },
+  idea: { maxWidth: 250, minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: C.primarySoft },
+  spark: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  cbox: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, ...shadow(2), flexDirection: 'row', gap: 8, alignItems: 'center' },
+  input: { flex: 1, height: 46, borderRadius: 23, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, paddingHorizontal: 14, fontSize: 14, color: C.ink },
+  send: { height: 46, minWidth: 70, alignItems: 'center', paddingHorizontal: 18, borderRadius: 23, backgroundColor: C.primary, justifyContent: 'center' },
 });

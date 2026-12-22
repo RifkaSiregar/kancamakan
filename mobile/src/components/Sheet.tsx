@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from './Text';
+import { Serif, Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../theme';
 
@@ -17,7 +17,7 @@ export function Sheet({ visible, onClose, title, body, children, dismissable = t
         }} accessibilityLabel="Tutup" />
         <View style={[st.sheet, { paddingBottom: 22 + ins.bottom }]} accessibilityViewIsModal>
           <View style={st.grab} />
-          {title ? <Text style={st.title}>{title}</Text> : null}
+          {title ? <Serif accessibilityRole="header" style={st.title}>{title}</Serif> : null}
           {body ? <Text style={st.body}>{body}</Text> : null}
           {children}
         </View>
@@ -36,10 +36,10 @@ export function SheetOpt({ label, onPress, danger, muted, right }: { label: stri
 }
 
 const st = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: 'rgba(15,42,31,0.55)' },
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, maxHeight: '82%' },
-  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#D3DED8', marginBottom: 14 },
-  title: { fontSize: 19, fontWeight: '800', color: C.ink, marginBottom: 6, letterSpacing: -0.2 },
+  bg: { flex: 1, backgroundColor: C.scrim },
+  sheet: { backgroundColor: C.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 22, paddingTop: 10, maxHeight: '82%' },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginBottom: 14 },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: '600', marginBottom: 6 },
   body: { color: C.muted, fontSize: 13.5, lineHeight: 20, marginBottom: 12 },
-  opt: { minHeight: 50, borderTopWidth: 1, borderTopColor: C.lineSoft, flexDirection: 'row', alignItems: 'center' },
+  opt: { minHeight: 54, borderTopWidth: 1, borderTopColor: C.lineSoft, flexDirection: 'row', alignItems: 'center' },
 });

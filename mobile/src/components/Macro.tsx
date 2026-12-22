@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { C } from '../theme';
 import { Text } from './Text';
 
-export const MACRO_COLORS = { protein: C.acc, fat: C.kunyit, carb: '#7FA7CF' };
+export const MACRO_COLORS = { protein: C.protein, fat: C.fat, carb: C.carb };
 
 /** Bilah komposisi energi dari protein, lemak, karbo (perkiraan 4/9/4 kkal per gram). */
 export function MacroBar({ protein, fat, carb, height = 8 }: { protein: number; fat: number; carb: number; height?: number }) {

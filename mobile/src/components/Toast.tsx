@@ -1,15 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { AView } from './AView';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToast } from '../store';
-import { shadow } from '../theme';
+import { C, shadow } from '../theme';
 
 export function Toast() {
   const { msg, action, hide } = useToast();
   const ins = useSafeAreaInsets();
-  const a = useRef(new Animated.Value(0)).current;
+  const a = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.timing(a, { toValue: msg ? 1 : 0, duration: 220, useNativeDriver: true }).start();
   }, [msg, a]);
@@ -36,7 +36,7 @@ export function Toast() {
 }
 
 const st = StyleSheet.create({
-  wrap: { position: 'absolute', left: 18, right: 18, backgroundColor: '#0F2A1F', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 80, ...shadow(3) },
-  txt: { color: '#fff', fontSize: 14, lineHeight: 20, flex: 1, fontWeight: '600' },
-  act: { color: '#F5B82E', fontWeight: '800', fontSize: 14 },
+  wrap: { position: 'absolute', left: 18, right: 18, backgroundColor: C.toast, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 80, ...shadow(3) },
+  txt: { color: C.onPrimary, fontSize: 14, lineHeight: 20, flex: 1, fontWeight: '600' },
+  act: { color: C.kunyit, fontWeight: '800', fontSize: 14 },
 });

@@ -1,5 +1,5 @@
 import { Platform, Text as RNText, TextInput as RNTextInput, StyleSheet, TextInputProps, TextProps, TextStyle } from 'react-native';
-import { FONT } from '../theme';
+import { C, FONT, SERIF } from '../theme';
 
 /** Ubah fontWeight menjadi file Plus Jakarta Sans yang sesuai (berlaku di iOS, Android, dan web). */
 function withFont(style: TextProps['style']) {
@@ -14,8 +14,19 @@ export function Text(props: TextProps) {
   return <RNText {...props} style={withFont(props.style)} />;
 }
 
-export function TextInput(props: TextInputProps) {
-  // Web: cincin fokus hijau (tetap terlihat untuk pengguna keyboard) menggantikan garis hitam bawaan browser.
-  const focusRing = Platform.OS === 'web' ? ({ outlineColor: '#2FB57A', outlineWidth: 2, outlineOffset: 0 } as unknown as TextStyle) : null;
-  return <RNTextInput placeholderTextColor="#8A9B92" {...props} style={[withFont(props.style), focusRing]} />;
+/** Judul serif (Fraunces). `italic` untuk kata kunci yang digarisbawahi, seperti pada referensi. */
+export function Serif({ italic, style, ...rest }: TextProps & { italic?: boolean }) {
+  const flat = (StyleSheet.flatten(style) || {}) as TextStyle;
+  const w = Number(flat.fontWeight ?? 400) >= 600 || flat.fontWeight === 'bold' ? '600' : '400';
+  return <RNText {...rest} style={[{ color: C.ink }, style, { fontFamily: SERIF[italic ? w + 'i' : w], fontWeight: undefined, fontStyle: undefined }]} />;
+}
+
+/**
+ * `bare`: tanpa cincin fokus web, untuk kolom di dalam wadah pil yang menandai fokusnya sendiri
+ * (ubah warna border wadah lewat onFocus/onBlur).
+ */
+export function TextInput({ bare, ...props }: TextInputProps & { bare?: boolean }) {
+  // Web: cincin fokus teal (tetap terlihat untuk pengguna keyboard) menggantikan garis hitam bawaan browser.
+  const focusRing = Platform.OS !== 'web' ? null : ((bare ? { outlineStyle: 'none' } : { outlineColor: C.primary, outlineWidth: 2, outlineOffset: 0 }) as unknown as TextStyle);
+  return <RNTextInput placeholderTextColor={C.placeholder} {...props} style={[withFont(props.style), focusRing]} />;
 }

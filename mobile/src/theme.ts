@@ -1,43 +1,139 @@
 import { Platform, ViewStyle } from 'react-native';
 
-// Palet "Dapur Nusantara": hijau daun pisang, kunyit, cabai, di atas latar hijau-mint yang segar.
+/* ============================================================
+ * SATU-SATUNYA TEMPAT WARNA. Ubah nilai di PALETTE, seluruh app ikut berubah.
+ * Tata letak mengikuti referensi Alma (Mobbin); warna utama milik SehatKu.
+ * ============================================================ */
+export const PALETTE = {
+  // Warna utama: tombol, tombol +, navigasi aktif, logo, kata kunci bergaris bawah
+  primary: '#1F5C5A', // deep teal
+  primaryPressed: '#174846',
+  primaryHi: '#2C716E', // sisi atas gradien tombol (efek "pillow" seperti referensi)
+  primaryDisabled: '#9DB5AF',
+  primarySoft: '#E3EEEB', // latar chip/pil lembut
+  primaryTint: '#CFE3DE', // latar splash
+
+  // Latar & permukaan (krem hangat seperti referensi)
+  bg: '#FBF9F2',
+  surface: '#FFFFFF',
+  line: '#ECE6DA',
+  lineSoft: '#F4F0E7',
+  webFrame: '#E9E4D8', // area di luar "ponsel" saat dibuka di web lebar
+
+  // Teks
+  ink: '#2B1A14', // judul (coklat sangat gelap)
+  text: '#3A2C26',
+  muted: '#8C857D',
+  placeholder: '#A69F96',
+
+  // Ubin makanan pastel (layar sambutan)
+  tileButter: '#FFEBBE',
+  tileSun: '#FFCB45',
+  tileRose: '#FFB4AE',
+  tilePeach: '#FDDCC6',
+  tileAqua: '#93E0E4',
+  tileCream: '#FFFFFF',
+  tileTangerine: '#FF8F3A',
+  tileCoral: '#FF6440',
+  tileSky: '#D3ECF3',
+
+  // Makro gizi (gelembung, legenda)
+  protein: '#F07A45',
+  carb: '#B9D334',
+  fat: '#FFC93C',
+  fiber: '#B98A62',
+
+  // Skor Sehat (cincin)
+  score: '#F5CF2E',
+  scoreTrack: '#F1EDE2',
+
+  // Kertas sobek di belakang kartu tujuan
+  paperPeach: '#F4A46B',
+  paperRose: '#EA8E97',
+  paperAqua: '#8FD3CF',
+  paperButter: '#F6D57A',
+
+  // Chip preferensi (latar terang → teks gelap; latar gelap → teks putih)
+  chipAqua: '#A9E2E6',
+  chipRose: '#FFC6BF',
+  chipPeach: '#FDDCC6',
+  chipSun: '#FFCB45',
+  chipTangerine: '#FF8F3A',
+  chipPlum: '#B0407A',
+  chipRust: '#9C2E1D',
+  chipSky: '#D3ECF3',
+
+  // Cahaya hangat di belakang tombol + / lembar saran
+  glowPeach: '#FF9A6B',
+  glowSun: '#FFC93C',
+
+  // Lapisan gelap di belakang bottom sheet
+  scrim: 'rgba(43,26,20,0.38)',
+
+  // Label kartu wawasan
+  tagInsight: '#2E8C86',
+  tagTrend: '#E5603A',
+  tagAsk: '#2B1A14',
+} as const;
+
+// Kunci lama dipetakan ke palet baru supaya layar yang belum didesain ulang tetap konsisten.
 export const C = {
-  acc: '#12724F', // daun pisang (aksi utama)
-  accDark: '#0B5139',
-  accBright: '#2FB57A', // daun muda (sorotan di atas hijau tua)
-  soft: '#E1F3E9',
-  mint: '#CBEBD9',
-  line: '#E2ECE6',
-  lineSoft: '#EEF4F0',
-  muted: '#5A6E63',
-  ink: '#11261C',
-  bg: '#F2F7F4',
-  card: '#FFFFFF',
+  ...PALETTE,
+  acc: PALETTE.primary,
+  accDark: PALETTE.primaryPressed,
+  accBright: '#5FA8A2', // sorotan di atas teal gelap
+  soft: PALETTE.primarySoft,
+  mint: PALETTE.primaryTint,
+  line: PALETTE.line,
+  lineSoft: PALETTE.lineSoft,
+  muted: PALETTE.muted,
+  ink: PALETTE.ink,
+  bg: PALETTE.bg,
+  card: PALETTE.surface,
   kunyit: '#F5B82E', // pencapaian, sorotan
   amber: '#FFF2CF',
   amberInk: '#6B4A00',
   orange: '#E08A1E',
   blue: '#3E6FB0',
   blueSoft: '#E5EEF9',
-  disabled: '#B7C7BE',
-  dashed: '#A9BDB2',
+  disabled: PALETTE.primaryDisabled,
+  dashed: '#C9C0B3',
   red: '#C83A3F',
+  redSoft: '#FDECEC',
   heart: '#E5484D', // cabai
-  dark: '#0F2A1F',
+  dark: '#16302F',
   camera: '#0C1A13',
+  onPrimary: '#FFFFFF', // teks/ikon di atas warna gelap
+  toast: '#16302F',
+  skeleton: '#EAE4D7',
+  seg: '#EFEAE0', // latar segmented control
+  redLine: '#F0C9C6',
+  amberMid: '#FFE7B3',
+  blueTint: '#D6E4F7',
+  blueInk: '#244A7A',
+  violetSoft: '#E8E4FB',
+  violetInk: '#3F3290',
+  plateRim: '#EDEBE4',
+  plateIn: '#F7F6F1',
+  plateLine: '#DDDDDD',
+  onDarkMuted: '#C5D4CA',
+  scanInk: '#11261C',
 };
 
 /** Radius bertingkat: makin besar elemen, makin bulat sudutnya. */
-export const R = { hero: 28, card: 22, tile: 18, btn: 16, input: 16, chip: 999 };
+export const R = { hero: 30, card: 26, tile: 18, btn: 16, input: 16, chip: 999 };
 
 // Target sentuh minimal 44 px.
 export const TOUCH = 44;
 
-/** Bayangan berwarna hijau (bukan abu-abu) untuk kedalaman yang lembut. */
-export function shadow(level: 1 | 2 | 3 = 1, color = '#0B5139'): ViewStyle {
+/** "#RRGGBB" → "r,g,b" untuk rgba(). */
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
+
+/** Bayangan hangat & lembut (diwarnai, bukan abu-abu). */
+export function shadow(level: 1 | 2 | 3 = 1, color: string = '#5A4632'): ViewStyle {
   const m = { 1: [2, 8, 0.07, 2], 2: [6, 18, 0.11, 5], 3: [12, 28, 0.18, 10] }[level];
   return Platform.select<ViewStyle>({
-    web: { boxShadow: `0px ${m[0]}px ${m[1]}px rgba(11,81,57,${m[2] + 0.02})` } as ViewStyle,
+    web: { boxShadow: `0px ${m[0]}px ${m[1]}px rgba(${rgb(color)},${m[2] + 0.02})` } as ViewStyle,
     default: { shadowColor: color, shadowOffset: { width: 0, height: m[0] }, shadowRadius: m[1] / 2, shadowOpacity: m[2] * 1.6, elevation: m[3] },
   })!;
 }
@@ -49,6 +145,14 @@ export const FONT: Record<string, string> = {
   '600': 'PlusJakartaSans_600SemiBold',
   '700': 'PlusJakartaSans_700Bold',
   '800': 'PlusJakartaSans_800ExtraBold',
+};
+
+/** Fraunces (serif) untuk judul, seperti hierarki tipografi referensi. */
+export const SERIF: Record<string, string> = {
+  '400': 'Fraunces_400Regular',
+  '400i': 'Fraunces_400Regular_Italic',
+  '600': 'Fraunces_600SemiBold',
+  '600i': 'Fraunces_600SemiBold_Italic',
 };
 
 /** Skala huruf. */

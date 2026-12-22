@@ -14,7 +14,7 @@
     "android": {
       "package": "com.contoh.sehatku",
       "adaptiveIcon": {
-        "backgroundColor": "#DCEFE5",
+        "backgroundColor": "#CFE3DE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,10 +37,19 @@
       [
         "expo-notifications",
         {
-          "color": "#12724F"
+          "color": "#1F5C5A"
         }
       ],
-      "expo-localization"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 128,
+          "backgroundColor": "#CFE3DE",
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "apiUrl": "",

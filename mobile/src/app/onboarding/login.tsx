@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TextInput } from '../../components/Text';
-import { Btn, IconBtn, Small, s } from '../../components/ui';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fieldStyle, OnbHeader } from '../../components/Onboarding';
+import { Serif, Text, TextInput } from '../../components/Text';
+import { Btn } from '../../components/ui';
 import { clearCache } from '../../lib/query';
 import type { User } from '../../lib/types';
 import { api } from '../../services/api';
 import { registerPushToken } from '../../services/notify';
 import { toast, toastError, useApp } from '../../store';
-import { C, T, shadow } from '../../theme';
+import { C } from '../../theme';
 
-/** Masuk ke akun yang sudah diamankan (nama pengguna + kata sandi) dari perangkat lain. */
+/** Masuk ke akun yang sudah diamankan (nama pengguna + kata sandi), gaya "masuk dengan email" referensi. */
 export default function Login() {
+  const ins = useSafeAreaInsets();
   const setSession = useApp((st) => st.setSession);
   const [handle, setHandle] = useState('');
   const [password, setPassword] = useState('');
@@ -37,24 +39,30 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={s.screen}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 18, paddingTop: 12 }} keyboardShouldPersistTaps="handled">
-          <IconBtn name="back" label="Kembali" onPress={() => router.back()} style={{ marginBottom: 16 }} />
-          <Text style={{ fontSize: 30 }}>👋</Text>
-          <Text style={{ ...T.h1, fontSize: 28, lineHeight: 34, color: C.ink, marginTop: 6 }}>Masuk ke akunmu</Text>
-          <Text style={{ ...T.body, color: C.muted, marginTop: 6 }}>Pakai nama pengguna dan kata sandi yang kamu buat di menu Profil → Amankan akun.</Text>
+    <KeyboardAvoidingView style={[st.root, { paddingTop: ins.top + 8 }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <OnbHeader onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingBottom: ins.bottom + 16 }} keyboardShouldPersistTaps="handled">
+        <Serif accessibilityRole="header" style={st.title}>
+          Masuk ke akunmu
+        </Serif>
+        <Text style={st.body}>Pakai nama pengguna dan kata sandi yang kamu buat di Profil → Amankan akun.</Text>
 
-          <Text style={s.label}>Nama pengguna</Text>
-          <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} placeholder="misalnya rani.sehat" style={[s.field, { height: 52, borderColor: 'transparent', ...shadow(1) }]} accessibilityLabel="Nama pengguna" textContentType="username" />
-          <Text style={s.label}>Kata sandi</Text>
-          <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Minimal 8 karakter" style={[s.field, { height: 52, borderColor: 'transparent', ...shadow(1) }]} accessibilityLabel="Kata sandi" textContentType="password" onSubmitEditing={() => ok && go()} />
+        <View style={{ gap: 12, marginTop: 24 }}>
+          <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" autoCorrect={false} autoFocus placeholder="Nama pengguna, mis. rani.sehat" style={fieldStyle} accessibilityLabel="Nama pengguna" textContentType="username" returnKeyType="next" />
+          <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Kata sandi (min. 8 karakter)" style={fieldStyle} accessibilityLabel="Kata sandi" textContentType="password" returnKeyType="go" onSubmitEditing={() => ok && go()} />
+          <Btn title="Masuk" disabled={!ok} loading={busy} onPress={go} style={{ height: 56, marginTop: 4 }} />
+        </View>
 
-          <View style={{ flex: 1, minHeight: 24 }} />
-          <Btn title="Masuk" disabled={!ok} loading={busy} onPress={go} />
-          <Small style={{ textAlign: 'center', marginTop: 10 }}>Belum pernah mengamankan akun? Akun tamu hanya tersimpan di perangkat tempat kamu mendaftar.</Small>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        <View style={{ flex: 1, minHeight: 24 }} />
+        <Text style={st.foot}>Belum pernah mengamankan akun? Akun tamu hanya tersimpan di perangkat tempat kamu mendaftar.</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
+
+const st = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  title: { marginTop: 24, fontSize: 30, lineHeight: 37, fontWeight: '600', textAlign: 'center' },
+  body: { marginTop: 8, fontSize: 14.5, lineHeight: 21, color: C.muted, textAlign: 'center', paddingHorizontal: 8 },
+  foot: { fontSize: 12.5, lineHeight: 18, color: C.muted, textAlign: 'center' },
+});

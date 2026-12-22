@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text } from '../../components/Text';
+import { Serif, Text } from '../../components/Text';
+import { PageTitle } from '../../components/Page';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
-import { Btn, Empty, Grad, IconBtn, QueryState, Small, s } from '../../components/ui';
+import { Btn, Empty, Grad, QueryState, Small, s } from '../../components/ui';
 import { useQuery } from '../../lib/query';
 import type { ContentItem } from '../../lib/types';
-import { C } from '../../theme';
+import { C, R, shadow } from '../../theme';
 
 /** Pembaca konten (newsletter/artikel dan video contoh) dari Rencana Sehatku. */
 export default function ContentScreen() {
@@ -19,9 +20,7 @@ export default function ContentScreen() {
   if (!c || c.premium) {
     return (
       <SafeAreaView style={s.screen}>
-        <View style={s.bar}>
-          <IconBtn name="back" label="Kembali" size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
-        </View>
+        <PageTitle back />
         <QueryState loading={q.loading} error={q.error} onRetry={q.refresh} empty={<Empty title={c ? 'Konten Premium' : 'Konten tidak ditemukan'} body={c ? 'Konten ini akan tersedia untuk pelanggan Premium.' : 'Mungkin sudah dipindahkan.'} />} />
       </SafeAreaView>
     );
@@ -31,14 +30,10 @@ export default function ContentScreen() {
 
   return (
     <SafeAreaView style={s.screen}>
-      <View style={[s.bar, { justifyContent: 'space-between' }]}>
-        <IconBtn name="back" label="Kembali" size={20} onPress={() => router.back()} />
-        <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{video ? 'Video' : 'Bacaan'}</Text>
-        <View style={{ width: 44 }} />
-      </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 28 }}>
+      <PageTitle back small={video ? 'Video' : 'Bacaan'} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 }}>
         <Pressable disabled={!video} accessibilityRole={video ? 'button' : undefined} accessibilityLabel={video ? (playing ? 'Jeda video' : 'Putar video') : undefined} onPress={() => setPlaying((p) => !p)}>
-          <Grad from={c.g[0]} to={c.g[1]} style={[st.hero, video && { height: 200 }]}>
+          <Grad from={c.g[0]} to={c.g[1]} style={[st.hero, video && { height: 210 }]}>
             {video && (
               <>
                 <View style={st.play}>
@@ -49,13 +44,15 @@ export default function ContentScreen() {
             )}
           </Grad>
         </Pressable>
-        <Small style={{ marginTop: 14, fontWeight: '700', color: C.acc }}>
-          {video ? 'Video' : 'Newsletter'} · {c.topic} · {c.minutes} mnt
-        </Small>
-        <Text style={{ marginTop: 4, fontSize: 22, lineHeight: 28, fontWeight: '800', color: C.ink }}>{c.title}</Text>
-        <Text style={{ marginTop: 10, fontSize: 15, lineHeight: 23, fontWeight: '600', color: '#3E4F45' }}>{c.summary}</Text>
-        {video && <Text style={[s.h2, { marginTop: 16 }]}>Ringkasan video</Text>}
-        <View style={{ gap: 12, marginTop: video ? 0 : 14 }}>
+        <View style={st.meta}>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: C.primary }}>
+            {video ? 'Video' : 'Newsletter'} · {c.topic} · {c.minutes} mnt
+          </Text>
+        </View>
+        <Serif accessibilityRole="header" style={{ marginTop: 10, fontSize: 28, lineHeight: 35, fontWeight: '600' }}>{c.title}</Serif>
+        <Text style={{ marginTop: 10, fontSize: 15.5, lineHeight: 24, color: C.muted }}>{c.summary}</Text>
+        {video && <Serif style={{ marginTop: 20, marginBottom: 10, fontSize: 20, fontWeight: '600' }}>Ringkasan video</Serif>}
+        <View style={{ gap: 12, marginTop: video ? 0 : 18, backgroundColor: C.surface, borderRadius: R.card, padding: 18, ...shadow(1) }}>
           {(c.body ?? []).map((p, i) => (
             <Text key={i} style={{ fontSize: 15, lineHeight: 24, color: C.ink }}>
               {video ? `${i + 1}. ` : ''}
@@ -63,7 +60,7 @@ export default function ContentScreen() {
             </Text>
           ))}
         </View>
-        <Small style={{ marginTop: 16 }}>Konten contoh. Informasi umum, bukan pengganti konsultasi medis.</Small>
+        <Small style={{ marginTop: 16, textAlign: 'center' }}>Konten contoh. Informasi umum, bukan pengganti konsultasi medis.</Small>
         {<Btn title="Diskusikan di komunitas" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/compose', params: { type: 'Bagikan', topic: c.topic } })} />}
       </ScrollView>
     </SafeAreaView>
@@ -71,7 +68,8 @@ export default function ContentScreen() {
 }
 
 const st = StyleSheet.create({
-  hero: { height: 120, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  hero: { height: 150, borderRadius: R.hero, alignItems: 'center', justifyContent: 'center' },
   play: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' },
-  lbl: { position: 'absolute', left: 12, bottom: 10, fontSize: 12, fontWeight: '700', color: '#fff' },
+  meta: { alignSelf: 'flex-start', marginTop: 16, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: C.primarySoft },
+  lbl: { position: 'absolute', left: 12, bottom: 10, fontSize: 12, fontWeight: '700', color: C.onPrimary },
 });

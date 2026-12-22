@@ -1,12 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../components/Text';
+import { Serif, Text, TextInput } from '../components/Text';
+import { PageTitle, goBack } from '../components/Page';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { Sheet, SheetOpt } from '../components/Sheet';
-import { Btn, Chip, IconBtn, Seg, Small, s } from '../components/ui';
+import { Btn, Chip, Seg, Small, s } from '../components/ui';
 import { TOPICS } from '../data/sample';
 import { FEEDS, invalidate, useQuery } from '../lib/query';
 import type { Food, Kind } from '../lib/types';
@@ -74,7 +75,7 @@ export default function Compose() {
       invalidate(FEEDS);
       invalidate('/api/me');
       toast('Terkirim ke komunitas');
-      router.canGoBack() ? router.back() : router.replace('/home');
+      goBack();
     } catch (e) {
       toastError(e, 'Gagal mengirim');
     } finally {
@@ -85,12 +86,11 @@ export default function Compose() {
   return (
     <SafeAreaView style={s.screen}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={[s.bar, { justifyContent: 'space-between' }]}>
-          <IconBtn name="close" label="Tutup" size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
-          <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Postingan baru</Text>
-          <View style={{ width: 44 }} />
-        </View>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
+        <PageTitle close small="Postingan baru" />
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
+          <Serif accessibilityRole="header" style={st.ask}>
+            {kind === 'Tanya' ? 'Apa yang ingin kamu tanyakan?' : kind === 'Resep' ? 'Resep apa yang mau kamu bagikan?' : 'Makan apa hari ini?'}
+          </Serif>
           <Seg
             label="Jenis"
             value={kind}
@@ -111,13 +111,13 @@ export default function Compose() {
             </View>
           ) : (
             <Pressable accessibilityRole="button" onPress={() => setPickMenu(true)} style={st.add}>
-              <Icon name="cam" size={30} color={C.acc} />
-              <Text style={{ fontWeight: '600', fontSize: 14, color: '#3E4F45' }}>Tambah foto makanan (opsional)</Text>
+              <Icon name="cam" size={30} color={C.primary} />
+              <Text style={{ fontWeight: '600', fontSize: 14, color: C.text }}>Tambah foto makanan (opsional)</Text>
             </Pressable>
           )}
 
-          <Text style={s.label}>{kind === 'Tanya' ? 'Apa yang ingin kamu tanyakan?' : kind === 'Resep' ? 'Tulis resepmu' : 'Ceritakan makananmu'}</Text>
-          <TextInput value={text} onChangeText={setText} editable={!aiBusy} multiline maxLength={280} placeholder="Apa yang kamu makan, atau apa yang ingin kamu tanyakan?" style={[s.field, { minHeight: 110, borderColor: 'transparent', ...shadow(1) }]} accessibilityLabel="Isi postingan" />
+          <Text style={s.label}>{kind === 'Tanya' ? 'Pertanyaanmu' : kind === 'Resep' ? 'Tulis resepmu' : 'Ceritakan makananmu'}</Text>
+          <TextInput value={text} onChangeText={setText} editable={!aiBusy} multiline maxLength={280} placeholder="Apa yang kamu makan, atau apa yang ingin kamu tanyakan?" style={[s.field, { minHeight: 120, borderRadius: 20, borderWidth: 1, borderColor: C.line }]} accessibilityLabel="Isi postingan" />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
             <Pressable
               accessibilityRole="button"
@@ -128,8 +128,8 @@ export default function Compose() {
               onPress={assist}
               style={[st.ai, !canAi && st.aiOff]}
             >
-              {aiBusy ? <ActivityIndicator size="small" color={C.ink} /> : <Icon name="spark" size={16} color={canAi ? C.ink : C.muted} stroke={2.2} />}
-              <Text style={{ fontWeight: '800', fontSize: 13, color: canAi || aiBusy ? C.ink : C.muted }}>{aiBusy ? 'AI sedang merapikan…' : 'Rapikan dengan AI'}</Text>
+              {aiBusy ? <ActivityIndicator size="small" color={C.onPrimary} /> : <Icon name="spark" size={16} color={canAi ? C.onPrimary : C.muted} stroke={2.2} />}
+              <Text style={{ fontWeight: '700', fontSize: 13.5, color: canAi || aiBusy ? C.onPrimary : C.muted }}>{aiBusy ? 'AI sedang merapikan…' : 'Rapikan dengan AI'}</Text>
             </Pressable>
             <Small>{text.length}/280</Small>
           </View>
@@ -139,7 +139,7 @@ export default function Compose() {
           {/* Baris tag makanan: area utama dan tombol hapus dibuat bersebelahan (tidak bersarang) */}
           <View style={st.foodRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="Pilih makanan dari database" onPress={() => setFoodSheet(true)} style={st.foodMain}>
-              {food ? <Text style={{ fontSize: 20 }}>{foodEmoji(food.label)}</Text> : <Icon name="bowl" size={18} color={C.acc} stroke={2} />}
+              {food ? <Text style={{ fontSize: 20 }}>{foodEmoji(food.label)}</Text> : <Icon name="fork" size={18} color={C.primary} stroke={2} />}
               <Text style={{ flex: 1, fontSize: 14.5, color: food ? C.ink : C.muted, fontWeight: food ? '700' : '400' }} numberOfLines={1}>
                 {food ? food.label : 'Tag makanan dari database'}
               </Text>
@@ -152,7 +152,7 @@ export default function Compose() {
             )}
           </View>
 
-          <Text style={{ marginTop: 14, marginBottom: 8, fontSize: 13, fontWeight: '700', color: C.ink }}>Topik</Text>
+          <Text style={s.label}>Topik</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {TOPICS.map((t) => (
               <Chip key={t} label={t} emoji={TOPIC_EMOJI[t]} on={topic === t} onPress={() => setTopic(t)} />
@@ -160,8 +160,8 @@ export default function Compose() {
           </View>
           <Small style={{ marginTop: 12 }}>Jangan menulis angka berat badan ekstrem atau saran diet berbahaya. Postingan seperti itu akan ditolak atau dihapus. Kamu bisa melaporkan postingan yang melanggar.</Small>
         </ScrollView>
-        <View style={{ paddingHorizontal: 18, paddingBottom: 16 }}>
-          <Btn title="Kirim ke komunitas" disabled={!ok} loading={sending} onPress={post} />
+        <View style={{ paddingHorizontal: 20, paddingBottom: 16, paddingTop: 6 }}>
+          <Btn title="Kirim ke komunitas" disabled={!ok} loading={sending} onPress={post} style={{ height: 56 }} />
         </View>
       </KeyboardAvoidingView>
 
@@ -184,7 +184,7 @@ export default function Compose() {
       <Sheet visible={foodSheet} onClose={() => setFoodSheet(false)} title="Pilih makanan">
         <TextInput value={fq} onChangeText={setFq} placeholder="Cari, misalnya tempe" style={[s.field, { height: 46, marginBottom: 8 }]} autoFocus accessibilityLabel="Cari makanan" />
         <ScrollView style={{ maxHeight: 320 }} keyboardShouldPersistTaps="handled">
-          {foods.loading && !foods.data ? <ActivityIndicator color={C.acc} style={{ margin: 16 }} /> : null}
+          {foods.loading && !foods.data ? <ActivityIndicator color={C.primary} style={{ margin: 16 }} /> : null}
           {(foods.data?.foods ?? []).slice(0, 30).map((f) => (
             <SheetOpt
               key={f.id}
@@ -214,12 +214,13 @@ export default function Compose() {
 }
 
 const st = StyleSheet.create({
-  add: { marginTop: 14, height: 120, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: '#9FD9B4', backgroundColor: '#F4FBF7', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  photo: { marginTop: 12, height: 160, borderRadius: 18, overflow: 'hidden', backgroundColor: C.soft },
-  ai: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.kunyit, ...shadow(1, '#8A5A00') },
-  aiOff: { backgroundColor: '#E6ECE8', shadowOpacity: 0, elevation: 0, boxShadow: 'none' } as never,
-  foodRow: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderRadius: 16, backgroundColor: '#fff', ...shadow(1) },
-  foodMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 14 },
-  foodClear: { width: 48, height: 52, alignItems: 'center', justifyContent: 'center' },
-  change: { position: 'absolute', right: 8, top: 8, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 22, height: 40, paddingHorizontal: 14, justifyContent: 'center' },
+  ask: { marginTop: 4, marginBottom: 18, fontSize: 28, lineHeight: 35, fontWeight: '600', textAlign: 'center', paddingHorizontal: 8 },
+  add: { marginTop: 16, height: 124, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dashed, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  photo: { marginTop: 16, height: 170, borderRadius: 24, overflow: 'hidden', backgroundColor: C.lineSoft },
+  ai: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: C.primary, ...shadow(1, C.primary) },
+  aiOff: { backgroundColor: C.lineSoft, shadowOpacity: 0, elevation: 0, boxShadow: 'none' } as never,
+  foodRow: { flexDirection: 'row', alignItems: 'center', minHeight: 54, borderRadius: 18, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line },
+  foodMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingHorizontal: 14 },
+  foodClear: { width: 48, height: 54, alignItems: 'center', justifyContent: 'center' },
+  change: { position: 'absolute', right: 10, top: 10, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 22, height: 40, paddingHorizontal: 14, justifyContent: 'center' },
 });

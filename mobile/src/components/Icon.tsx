@@ -1,4 +1,5 @@
 import Svg, { Circle, Path } from 'react-native-svg';
+import { C } from '../theme';
 
 // Ikon garis yang sama dengan prototipe (viewBox 24×24).
 const P = {
@@ -24,6 +25,9 @@ const P = {
   play: [{ d: 'M7 4l13 8-13 8z' }],
   pause: [{ d: 'M8 5v14M16 5v14' }],
   spark: [{ d: 'M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z' }, { d: 'M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z' }],
+  fork: [{ d: 'M6 3v6a2 2 0 0 0 4 0V3M8 11v10' }, { d: 'M18 21V3c-2.2 1.2-3.4 3.6-3.4 7v4H18' }],
+  learn: [{ d: 'M3 5.5C5.6 4 9 4 12 6c3-2 6.4-2 9-.5V19c-2.6-1.5-6-1.5-9 .5-3-2-6.4-2-9-.5z' }, { d: 'M12 6v13.5' }],
+  info: [{ c: [12, 12, 9] }, { d: 'M12 11v5M12 8h.01' }],
   trash: [{ d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }],
 } as const;
 
@@ -32,7 +36,7 @@ export type IconName = keyof typeof P;
 export function Icon({
   name,
   size = 22,
-  color = '#16221B',
+  color = C.ink,
   stroke = 1.8,
   fill = 'none',
 }: {

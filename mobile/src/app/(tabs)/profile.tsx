@@ -1,18 +1,19 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../../components/Text';
+import { Serif, Text, TextInput } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sheet } from '../../components/Sheet';
 import { Icon, IconName } from '../../components/Icon';
-import { Avatar, Btn, Card, Chip, Grad, Pill, RadioRow, Small, Tap, s } from '../../components/ui';
+import { Btn, Card, Chip, RadioRow, Small, Tap, s } from '../../components/ui';
+import { Logo } from '../../components/Logo';
 import { GOALS, TOPICS } from '../../data/sample';
 import { invalidate, useQuery } from '../../lib/query';
 import type { Plan, User } from '../../lib/types';
 import { api } from '../../services/api';
 import { setDailyReminder, registerPushToken } from '../../services/notify';
 import { toast, toastError, useApp } from '../../store';
-import { C, R, T, TOPIC_EMOJI, shadow } from '../../theme';
+import { C, R, TOPIC_EMOJI, TOPIC_TINT, TOUCH, shadow } from '../../theme';
 
 function confirm(title: string, body: string, ok: string, run: () => void) {
   if (Platform.OS === 'web') {
@@ -98,44 +99,50 @@ export default function Profile() {
 
   return (
     <View style={s.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 130 }}>
-        <Grad from="#178A60" to="#0B5139" style={[st.hero, { paddingTop: ins.top + 16 }]}>
-          <View style={st.blob} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={st.avRing}>
-              <Avatar ini={u?.initials ?? '?'} tone="green" size={64} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.3 }}>{u?.name ?? 'Kamu'}</Text>
-              {u?.handle ? <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.92)', fontWeight: '700', marginTop: 1 }}>@{u.handle}</Text> : null}
-              <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', fontWeight: '600', marginTop: 2 }}>🎯 {u?.goal}</Text>
-            </View>
-            <Tap accessibilityRole="button" accessibilityLabel="Ubah profil" onPress={openEdit} style={st.edit} scale={0.92}>
-              <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Ubah</Text>
-            </Tap>
-          </View>
-          {u && u.topics.length > 0 && (
-            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>
-              {u.topics.map((t) => (
-                <Pill key={t} label={t} tone="light" emoji={TOPIC_EMOJI[t]} />
-              ))}
-            </View>
-          )}
-        </Grad>
+      <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
+        <View style={[st.top, { paddingTop: ins.top + 8 }]}>
+          <View style={{ width: 70 }} />
+          <Logo size={40} />
+          <Tap accessibilityRole="button" accessibilityLabel="Ubah profil" onPress={openEdit} style={st.edit} scale={0.92}>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: C.primary }}>Ubah</Text>
+          </Tap>
+        </View>
 
-        <View style={{ paddingHorizontal: 18, marginTop: -28, gap: 14 }}>
+        <View style={{ paddingHorizontal: 16, marginTop: 14, gap: 14 }}>
+          <View style={st.hero}>
+            <View style={st.avatar}>
+              <Serif style={{ fontSize: 38, fontWeight: '600', color: C.primary }}>{u?.initials ?? '?'}</Serif>
+            </View>
+            <Serif accessibilityRole="header" style={{ marginTop: 12, fontSize: 26, lineHeight: 32, fontWeight: '600', textAlign: 'center' }}>
+              {u?.name ?? 'Kamu'}
+            </Serif>
+            {u?.handle ? <Text style={{ fontSize: 14, color: C.muted, fontWeight: '500', marginTop: 2 }}>@{u.handle}</Text> : null}
+            <Text style={{ fontSize: 14, color: C.ink, fontWeight: '500', marginTop: 6 }}>🎯 {u?.goal}</Text>
+            {u && u.topics.length > 0 && (
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16, justifyContent: 'center' }}>
+                {u.topics.map((t) => (
+                  <View key={t} style={[st.tag, { backgroundColor: TOPIC_TINT[t]?.[1] ?? C.chipAqua }]}>
+                    <Text style={{ fontSize: 13 }}>{TOPIC_EMOJI[t]}</Text>
+                    <Text style={{ fontSize: 13.5, fontWeight: '600', color: C.ink }}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
           <View style={st.stats}>
             {(
               [
-                ['Postingan', stats?.posts, '/my?type=mine', '📝'],
-                ['Tersimpan', stats?.saved, '/my?type=saved', '🔖'],
-                ['Check-in', stats?.checkins, '/challenges', '🔥'],
+                ['Postingan', stats?.posts, '/my?type=mine', C.protein],
+                ['Tersimpan', stats?.saved, '/my?type=saved', C.carb],
+                ['Check-in', stats?.checkins, '/challenges', C.fat],
               ] as const
-            ).map(([l, n, href, e], i) => (
-              <Tap key={l} accessibilityRole="button" accessibilityLabel={`${l}: ${n ?? 0}`} onPress={() => router.push(href)} style={[st.stat, i > 0 && { borderLeftWidth: 1, borderLeftColor: C.lineSoft }]}>
-                <Text style={{ fontSize: 15 }}>{e}</Text>
-                <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>{n ?? '–'}</Text>
-                <Small>{l}</Small>
+            ).map(([l, n, href, c]) => (
+              <Tap key={l} accessibilityRole="button" accessibilityLabel={`${l}: ${n ?? 0}`} onPress={() => router.push(href)} style={{ alignItems: 'center', gap: 6 }} scale={0.95}>
+                <View style={[st.bubble, { borderColor: c }]}>
+                  <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>{n ?? '–'}</Text>
+                </View>
+                <Text style={{ fontSize: 13, fontWeight: '500', color: C.ink }}>{l}</Text>
               </Tap>
             ))}
           </View>
@@ -144,23 +151,23 @@ export default function Profile() {
             <Tap accessibilityRole="button" accessibilityLabel="Amankan akun" onPress={() => router.push('/secure')} style={st.secure} scale={0.98}>
               <Text style={{ fontSize: 30 }}>🔐</Text>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15.5, fontWeight: '800', color: C.ink }}>Amankan akunmu</Text>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Amankan akunmu</Text>
                 <Text style={{ fontSize: 13, color: C.muted, lineHeight: 18, marginTop: 2 }}>Buat nama pengguna & kata sandi agar bisa masuk dari perangkat lain.</Text>
               </View>
-              <Icon name="chev" size={16} color={C.acc} stroke={2.4} />
+              <Icon name="chev" size={16} color={C.primary} stroke={2.4} />
             </Tap>
           )}
 
           <Card style={{ padding: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="bell" size={18} color={C.acc} stroke={2.2} />
+              <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="bell" size={18} color={C.primary} stroke={2.2} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>Pengingat check-in harian</Text>
                 <Small>{reminder.on ? `Aktif · pukul ${String(reminder.hour).padStart(2, '0')}.00` : 'Biar tantangan mingguan tidak terlewat'}</Small>
               </View>
-              <Pressable accessibilityRole="switch" accessibilityState={{ checked: reminder.on }} accessibilityLabel="Pengingat check-in harian" onPress={() => applyReminder(!reminder.on, reminder.hour)} style={[st.sw, reminder.on && { backgroundColor: C.acc }]}>
+              <Pressable accessibilityRole="switch" accessibilityState={{ checked: reminder.on }} accessibilityLabel="Pengingat check-in harian" onPress={() => applyReminder(!reminder.on, reminder.hour)} style={[st.sw, reminder.on && { backgroundColor: C.primary }]}>
                 <View style={[st.knob, reminder.on && { transform: [{ translateX: 20 }] }]} />
               </Pressable>
             </View>
@@ -179,13 +186,12 @@ export default function Profile() {
           </Card>
 
           <Tap accessibilityRole="button" accessibilityLabel="Lihat demo Premium" onPress={() => router.push('/promo')} style={st.premium} scale={0.98}>
-            <Grad from="#FFD56A" to="#F5B82E" style={StyleSheet.absoluteFill} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 12.5, fontWeight: '800', color: C.amberInk }}>{premium.data?.interested ? 'Kamu sudah terdaftar tertarik' : 'Segera hadir'}</Text>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink, marginTop: 2 }}>CalMates Premium</Text>
-              <Text style={{ fontSize: 13, color: '#4A3A10', marginTop: 4, lineHeight: 19 }}>Catat makan dari foto, rencana menu 7 hari, dan laporan mingguan.</Text>
+            <Logo size={48} />
+            <Serif style={{ marginTop: 12, fontSize: 24, lineHeight: 30, fontWeight: '600', textAlign: 'center' }}>CalMates Premium</Serif>
+            <Text style={{ marginTop: 4, fontSize: 14, color: C.muted, textAlign: 'center', lineHeight: 20 }}>Catat makan dari foto, rencana menu 7 hari, dan laporan mingguan.</Text>
+            <View style={[st.soon, premium.data?.interested && { backgroundColor: C.primary }]}>
+              <Text style={{ fontSize: 12.5, fontWeight: '700', color: premium.data?.interested ? C.onPrimary : C.ink }}>{premium.data?.interested ? 'Kamu sudah terdaftar tertarik' : 'Segera hadir · lihat demo'}</Text>
             </View>
-            <Text style={{ fontSize: 40 }}>📸</Text>
           </Tap>
 
           <Card style={{ overflow: 'hidden' }}>
@@ -223,12 +229,12 @@ export default function Profile() {
 
 function Row({ label, sub, onPress, border, danger, icon }: { label: string; sub?: string; onPress: () => void; border?: boolean; danger?: boolean; icon: IconName }) {
   return (
-    <Tap accessibilityRole="button" onPress={onPress} scale={0.99} style={[{ minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }, border && { borderTopWidth: 1, borderTopColor: C.lineSoft }]}>
-      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: danger ? '#FDECEC' : C.soft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={18} color={danger ? C.red : C.acc} stroke={2.2} />
+    <Tap accessibilityRole="button" onPress={onPress} scale={0.99} style={[{ minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }, border && { borderTopWidth: 1, borderTopColor: C.lineSoft }]}>
+      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: danger ? C.redSoft : C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} color={danger ? C.red : C.primary} stroke={2.2} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, color: danger ? C.red : C.ink, fontWeight: '700' }}>{label}</Text>
+        <Text style={{ fontSize: 15.5, color: danger ? C.red : C.ink, fontWeight: '600' }}>{label}</Text>
         {sub ? <Small>{sub}</Small> : null}
       </View>
       {!danger && <Icon name="chev" size={16} color={C.muted} />}
@@ -237,14 +243,16 @@ function Row({ label, sub, onPress, border, danger, icon }: { label: string; sub
 }
 
 const st = StyleSheet.create({
-  hero: { paddingHorizontal: 18, paddingBottom: 46, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' },
-  blob: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(47,181,122,0.35)', top: -90, right: -70 },
-  avRing: { padding: 3, borderRadius: 40, backgroundColor: C.kunyit },
-  edit: { backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 14, height: 38, justifyContent: 'center' },
-  stats: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: R.card, paddingVertical: 12, ...shadow(2) },
-  stat: { flex: 1, alignItems: 'center', gap: 1 },
-  secure: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.card, backgroundColor: '#FFF8E6', borderWidth: 1.5, borderColor: '#F5D27A', ...shadow(1) },
-  sw: { width: 48, height: 28, borderRadius: 14, backgroundColor: C.line, padding: 3, justifyContent: 'center' },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', ...shadow(1) },
-  premium: { borderRadius: R.card, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden', ...shadow(2, '#8A5A00') },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, minHeight: 52 },
+  edit: { width: 70, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', ...shadow(1) },
+  hero: { backgroundColor: C.surface, borderRadius: R.hero, padding: 22, alignItems: 'center', ...shadow(2) },
+  avatar: { width: 96, height: 96, borderRadius: 28, backgroundColor: C.lineSoft, alignItems: 'center', justifyContent: 'center' },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18 },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: C.surface, borderRadius: R.card, paddingVertical: 18, ...shadow(1) },
+  bubble: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', ...shadow(1) },
+  secure: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.card, backgroundColor: C.amber, borderWidth: 1, borderColor: C.tileSun },
+  sw: { width: 50, height: 30, borderRadius: 15, backgroundColor: C.line, padding: 3, justifyContent: 'center' },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.surface, ...shadow(1) },
+  premium: { borderRadius: R.hero, padding: 22, alignItems: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, ...shadow(1) },
+  soon: { marginTop: 14, backgroundColor: C.tileButter, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8 },
 });

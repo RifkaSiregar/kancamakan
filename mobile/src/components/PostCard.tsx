@@ -19,14 +19,14 @@ export function patchPost(p: Post) {
 }
 
 const KIND_STYLE = {
-  Tanya: { bg: '#FFF2CF', fg: '#6B4A00', label: 'Tanya' },
-  Resep: { bg: '#E8E4FB', fg: '#3F3290', label: 'Resep' },
+  Tanya: { bg: C.amber, fg: C.amberInk, label: 'Tanya' },
+  Resep: { bg: C.violetSoft, fg: C.violetInk, label: 'Resep' },
 } as const;
 
 export function PostCard({ p }: { p: Post }) {
   const open = () => router.push({ pathname: '/post/[id]', params: { id: String(p.id) } });
   const photo = fileUrl(p.photo);
-  const tint = TOPIC_TINT[p.topic] ?? ['#E1F3E9', '#BFE0CF'];
+  const tint = TOPIC_TINT[p.topic] ?? [C.primarySoft, C.primaryTint];
   const kind = p.kind !== 'Bagikan' ? KIND_STYLE[p.kind] : null;
 
   const toggle = async (what: 'like' | 'save') => {
@@ -47,7 +47,7 @@ export function PostCard({ p }: { p: Post }) {
       <View style={st.head}>
         {p.author.bot ? (
           <Grad from={C.accBright} to={C.acc} style={st.botAv}>
-            <Icon name="spark" size={18} color="#fff" stroke={2} />
+            <Icon name="spark" size={18} color={C.onPrimary} stroke={2} />
           </Grad>
         ) : (
           <Avatar ini={p.author.initials} tone={p.mine ? 'me' : p.author.tone ?? 'green'} size={40} />
@@ -108,7 +108,7 @@ export function PostCard({ p }: { p: Post }) {
       )}
 
       <View style={st.acts}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Suka" accessibilityState={{ selected: p.liked }} onPress={() => toggle('like')} style={[st.act, p.liked && { backgroundColor: '#FDECEC' }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Suka" accessibilityState={{ selected: p.liked }} onPress={() => toggle('like')} style={[st.act, p.liked && { backgroundColor: C.redSoft }]}>
           <Icon name="heart" size={19} color={p.liked ? C.heart : C.muted} fill={p.liked ? C.heart : 'none'} stroke={2} />
           <Text style={[st.actTxt, p.liked && { color: C.heart }]}>{p.likes}</Text>
         </Pressable>
@@ -127,7 +127,7 @@ export function PostCard({ p }: { p: Post }) {
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: R.card, padding: 12, ...shadow(1) },
+  card: { backgroundColor: C.surface, borderRadius: R.card, padding: 12, borderWidth: 1, borderColor: C.lineSoft, ...shadow(1) },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2, paddingBottom: 10 },
   botAv: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   botTag: { backgroundColor: C.soft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },

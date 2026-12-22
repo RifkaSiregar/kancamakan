@@ -99,7 +99,7 @@ export function useAction<A extends unknown[], R>(fn: (...a: A) => Promise<R>) {
         setBusy(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
     [fn],
   );
   return [run, busy] as const;
