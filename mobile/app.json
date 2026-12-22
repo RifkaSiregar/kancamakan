@@ -52,7 +52,7 @@
       "expo-status-bar"
     ],
     "extra": {
-      "apiUrl": "",
+      "apiUrl": "https://kancamakan-backend.vercel.app",
       "trackingReleased": false
     }
   }
